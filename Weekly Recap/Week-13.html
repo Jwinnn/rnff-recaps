@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>RNFF Week 13 Report — Valar Morghulis</title>
+<style>
+  :root {
+    --bg-main: #090b10;
+    --card-bg: #131720;
+    --card-border: #252c3b;
+    --accent-ice: #38bdf8;
+    --accent-gold: #eab308;
+    --accent-crimson: #dc2626;
+    --win-green: #10b981;
+    --loss-red: #ef4444;
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-muted: #6b7280;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    margin: 0;
+    padding: 12px 8px;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .container {
+    max-width: 860px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Header Card: Westeros Winter & Iron Throne Styling */
+  .header-card {
+    background: linear-gradient(135deg, #162133 0%, #0f1219 100%);
+    border: 1px solid #2a3952;
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 5px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--accent-ice) 0%, var(--accent-gold) 50%, var(--accent-crimson) 100%);
+  }
+
+  .league-tag {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent-ice);
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin: 0 0 10px 0;
+    letter-spacing: -0.01em;
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  /* Playoff Clinch & Elimination Banner */
+  .playoff-banner {
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #e0f2fe;
+  }
+
+  .playoff-banner strong {
+    color: var(--accent-ice);
+  }
+
+  .elim-callout {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 8px;
+    background: rgba(220, 38, 38, 0.18);
+    border: 1px solid rgba(220, 38, 38, 0.45);
+    border-radius: 5px;
+    color: #fecaca;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  /* Weekly Art Showcase */
+  .art-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .recap-art {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+  }
+
+  .art-caption {
+    padding: 10px 14px;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.01);
+  }
+
+  .hot-takes-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  @media (min-width: 600px) {
+    .hot-takes-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .hot-take-item {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .hot-take-label {
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    letter-spacing: 0.05em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .section-title {
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0 0;
+  }
+
+  /* Weekly Awards */
+  .awards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 600px) {
+    .awards-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .award-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .award-title {
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .award-recipient {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: #fff;
+    line-height: 1.3;
+  }
+
+  .award-desc {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+    line-height: 1.4;
+  }
+
+  /* Matchup Cards */
+  .matchup-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .scoreboard-stack {
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .team-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px;
+    gap: 10px;
+  }
+
+  .team-row.winner-row {
+    background: rgba(16, 185, 129, 0.05);
+    border-left: 4px solid var(--win-green);
+  }
+
+  .team-row.loser-row {
+    border-top: 1px solid rgba(255, 255, 255, 0.03);
+    border-left: 4px solid transparent;
+  }
+
+  .team-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .team-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .team-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    line-height: 1.25;
+  }
+
+  .outcome-pill {
+    font-size: 0.6rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .outcome-win {
+    background: rgba(16, 185, 129, 0.2);
+    color: var(--win-green);
+  }
+
+  .outcome-loss {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--loss-red);
+  }
+
+  .outcome-elim {
+    background: rgba(220, 38, 38, 0.28);
+    color: #fca5a5;
+    border: 1px solid rgba(220, 38, 38, 0.5);
+  }
+
+  .manager-name {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 1px;
+  }
+
+  .team-score {
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    text-align: right;
+  }
+
+  .team-row.winner-row .team-score { color: var(--win-green); }
+  .team-row.loser-row .team-score { color: var(--loss-red); }
+
+  .highlights-strip {
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.8rem;
+  }
+
+  .highlight-line {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1.35;
+  }
+
+  .badge-mvp, .badge-lvp, .badge-verdict {
+    font-size: 0.62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .badge-mvp {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--win-green);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .badge-lvp {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--loss-red);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+
+  .badge-verdict {
+    background: rgba(234, 179, 8, 0.15);
+    color: var(--accent-gold);
+    border: 1px solid rgba(234, 179, 8, 0.3);
+  }
+
+  /* Lineup Efficiency */
+  .eff-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .eff-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    padding-bottom: 6px;
+  }
+
+  .eff-winner-tag {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--win-green);
+  }
+
+  .eff-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .eff-team-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+
+  .eff-team-title {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .eff-scores {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .eff-rate {
+    font-size: 0.72rem;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .eff-rate.opt-perfect { color: var(--win-green); }
+  .eff-rate.opt-sub { color: var(--accent-gold); }
+
+  .eff-swing-note {
+    font-size: 0.74rem;
+    line-height: 1.35;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .eff-swing-note.swing-active {
+    border-left: 3px solid var(--accent-gold);
+    color: #fef08a;
+  }
+
+  .eff-swing-note.swing-none {
+    border-left: 3px solid var(--card-border);
+    color: var(--text-secondary);
+  }
+
+  /* Standings Table: Compact Mobile Fit */
+  .table-card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    overflow-x: hidden;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.75rem;
+  }
+
+  th {
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 9px 8px;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  td {
+    padding: 8px 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+  }
+
+  tr:last-child td { border-bottom: none; }
+
+  tr.playoff-cutoff td {
+    border-bottom: 2px dashed var(--accent-crimson);
+  }
+
+  tr.eliminated-row td {
+    opacity: 0.68;
+    background: rgba(220, 38, 38, 0.04);
+  }
+
+  .col-rank {
+    width: 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 700;
+  }
+
+  .col-team {
+    font-weight: 600;
+    color: var(--text-primary);
+    max-width: 125px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .col-rec {
+    text-align: center;
+    font-weight: 700;
+    color: var(--text-primary);
+    width: 36px;
+  }
+
+  .col-pf {
+    text-align: right;
+    font-weight: 700;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    width: 52px;
+  }
+
+  .col-status {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    padding-left: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header & Playoff Clinch Overview -->
+  <div class="header-card">
+    <div class="league-tag">RN Fantasy Football League &bull; Week 13</div>
+    <h1>Valar Morghulis: Winter Hits the Bubble</h1>
+    <div class="playoff-banner">
+      ❄️ <strong>THE REALM'S TOP 6 ARE LOCKED IN:</strong> With one regular-season week left, all six playoff spots are mathematically clinched by teams at <strong>7–6 or better</strong>. Week 14 will decide first-round byes (Seeds 1 &amp; 2) between <strong>TREY_LECHE (9–4)</strong> and the three-way tie at <strong>8–5</strong>.<br>
+      <span class="elim-callout">💀 ELIMINATED FROM PLAYOFF CONTENTION: ACHANE Gang (5–8), TheLegendKiller (5–8), Michael's Mag (4–9), Falcon Punch (4–9)</span>
+    </div>
+    <div class="hot-takes-grid">
+      <div class="hot-take-item">
+        <span class="hot-take-label" style="color: var(--win-green);">Regicide at the Throne</span>
+        <strong>Johnny dethrones Trey 120.3–73.6.</strong> Brock Purdy (26.0) and Rome Odunze (27.4) crushed the #1 seed to move within 7.0 total points of the 1-seed.
+      </div>
+      <div class="hot-take-item">
+        <span class="hot-take-label" style="color: var(--accent-gold);">Red Wedding Massacre</span>
+        <strong>Coach $howtime drops 144.1.</strong> Justin Jefferson (34.4), Carnell Tate (27.7), and Zach Charbonnet (25.5) clinched Samuel's playoff ticket in an 85.5-point rout.
+      </div>
+      <div class="hot-take-item">
+        <span class="hot-take-label" style="color: var(--accent-crimson);">The Wall Falls</span>
+        <strong>Four houses cast into exile.</strong> Despite Brad beating Freddy 95.7–75.8, Heavy Metal's win over Michael M officially eliminated both 5–8 squads.
+      </div>
+    </div>
+  </div>
+
+  <!-- Weekly Art Card -->
+  <div class="art-card">
+    <img src="week-13-art.jpg" alt="RNFF Week 13 Game of Thrones Art" class="recap-art" onerror="this.style.display='none'">
+    <div class="art-caption">
+      ⚔️ <strong>Winter Has Come for the Bubble:</strong> The six surviving houses claim the Iron Throne while four fallen houses are sealed beyond the Wall.
+    </div>
+  </div>
+
+  <!-- Weekly Awards -->
+  <div class="section-title">🏆 Week 13 Badges of Distinction</div>
+  <div class="awards-grid">
+    <div class="award-card" style="border-top: 3px solid var(--accent-crimson);">
+      <span class="award-title" style="color: var(--accent-crimson);">👑 Clown Crown (Coach of the Week)</span>
+      <div class="award-recipient">ACHANE Gang (Freddy)</div>
+      <div class="award-desc">
+        Started Jayden Daniels (-0.6 PTS) over Jared Goff (13.0) and benched Bears D/ST (19.0) + Ladd McConkey (14.2)—leaving 35.8 optimal points on the pine in an elimination loss to Brad.
+      </div>
+    </div>
+
+    <div class="award-card" style="border-top: 3px solid var(--accent-gold);">
+      <span class="award-title" style="color: var(--accent-gold);">🚨 Wildfire Execution (Blowout of the Week)</span>
+      <div class="award-recipient">Coach $howtime (Samuel)</div>
+      <div class="award-desc">
+        Hung 144.1 behind Justin Jefferson (34.4) and Carnell Tate (27.7) to obliterate Falcon Punch (58.6) by 85.5 points and lock in a postseason berth.
+      </div>
+    </div>
+
+    <div class="award-card" style="border-top: 3px solid var(--accent-ice);">
+      <span class="award-title" style="color: var(--accent-ice);">🥛 White Walker Freeze (Milk Carton)</span>
+      <div class="award-recipient">Jayden Daniels (-0.6 PTS) &amp; Chris Olave (1.4 PTS)</div>
+      <div class="award-desc">
+        Daniels posted negative points in Freddy's must-win game while Olave vanished in Kam's 58.6-point collapse.
+      </div>
+    </div>
+  </div>
+
+  <!-- Matchup Cards -->
+  <div class="section-title">⚡ Matchup Briefs</div>
+
+  <!-- Matchup 1 -->
+  <div class="matchup-card">
+    <div class="scoreboard-stack">
+      <div class="team-row winner-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Nguyener Nguyener Chkn Dinner</span>
+            <span class="outcome-pill outcome-win">CLINCHED</span>
+          </div>
+          <span class="manager-name">Johnny</span>
+        </div>
+        <span class="team-score">120.3</span>
+      </div>
+      <div class="team-row loser-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">TREY_LECHE</span>
+            <span class="outcome-pill outcome-loss">LOSS</span>
+          </div>
+          <span class="manager-name">Trey</span>
+        </div>
+        <span class="team-score">73.6</span>
+      </div>
+    </div>
+    <div class="highlights-strip">
+      <div class="highlight-line">
+        <span class="badge-mvp">MVP</span>
+        <span><strong>Rome Odunze (27.4), Brock Purdy (26.0) &amp; Jahmyr Gibbs (21.0):</strong> 74.4-point trio dismantled the league's top seed.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-lvp">LVP</span>
+        <span><strong>Dak Prescott (5.1) &amp; Jaxon Smith-Njigba (4.2):</strong> Trey's heavy hitters went ice cold, leaving only Bucky Irving (19.3) fighting back.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-verdict">Verdict</span>
+        <span>Johnny moves to 8–5 (#2 seed) and trails Trey (9–4) by just 7.0 total points heading into the Week 14 bye-week battle.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matchup 2 -->
+  <div class="matchup-card">
+    <div class="scoreboard-stack">
+      <div class="team-row winner-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">PHANTOMTHREE-PEAT</span>
+            <span class="outcome-pill outcome-win">CLINCHED</span>
+          </div>
+          <span class="manager-name">Michael D</span>
+        </div>
+        <span class="team-score">119.6</span>
+      </div>
+      <div class="team-row loser-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Julian's Scary Team</span>
+            <span class="outcome-pill outcome-loss">LOSS</span>
+          </div>
+          <span class="manager-name">Julian</span>
+        </div>
+        <span class="team-score">115.8</span>
+      </div>
+    </div>
+    <div class="highlights-strip">
+      <div class="highlight-line">
+        <span class="badge-mvp">MVP</span>
+        <span><strong>Matthew Golden (22.6), Josh Allen (21.0) &amp; Packers D/ST (17.0):</strong> Held off a late surge to win by 3.8 points.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-lvp">LVP</span>
+        <span><strong>Nico Collins (3.0) &amp; Cam Little (3.0):</strong> Wasted Ja'Marr Chase's 23.2-point performance in a razor-thin defeat.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-verdict">Verdict</span>
+        <span>Both squads sit at 8–5 and locked into the playoffs—Julian holds the #3 seed over #4 PHANTOM by 68.2 total points.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matchup 3 -->
+  <div class="matchup-card">
+    <div class="scoreboard-stack">
+      <div class="team-row winner-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Coach $howtime</span>
+            <span class="outcome-pill outcome-win">CLINCHED</span>
+          </div>
+          <span class="manager-name">Samuel</span>
+        </div>
+        <span class="team-score">144.1</span>
+      </div>
+      <div class="team-row loser-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Falcon Punch A$$A$$IN$</span>
+            <span class="outcome-pill outcome-elim">ELIMINATED</span>
+          </div>
+          <span class="manager-name">Kam</span>
+        </div>
+        <span class="team-score">58.6</span>
+      </div>
+    </div>
+    <div class="highlights-strip">
+      <div class="highlight-line">
+        <span class="badge-mvp">MVP</span>
+        <span><strong>Justin Jefferson (34.4), Carnell Tate (27.7) &amp; Zach Charbonnet (25.5):</strong> Three 25+ point eruptions powered the week's highest score.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-lvp">LVP</span>
+        <span><strong>Chris Olave (1.4), Sam Darnold (4.8) &amp; Travis Kelce (4.9):</strong> Total roster meltdown while Jordan Love (21.0) sat on Kam's bench.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-verdict">Verdict</span>
+        <span>Samuel locks up the #5 playoff spot at 7–6; Kam drops to 4–9 and is officially eliminated from postseason play.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matchup 4 -->
+  <div class="matchup-card">
+    <div class="scoreboard-stack">
+      <div class="team-row winner-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Heavy Metal</span>
+            <span class="outcome-pill outcome-win">CLINCHED</span>
+          </div>
+          <span class="manager-name">Robert</span>
+        </div>
+        <span class="team-score">105.9</span>
+      </div>
+      <div class="team-row loser-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">Michael's Magnificent Team</span>
+            <span class="outcome-pill outcome-elim">ELIMINATED</span>
+          </div>
+          <span class="manager-name">Michael M</span>
+        </div>
+        <span class="team-score">98.5</span>
+      </div>
+    </div>
+    <div class="highlights-strip">
+      <div class="highlight-line">
+        <span class="badge-mvp">MVP</span>
+        <span><strong>Drake London (18.8), Aaron Jones Sr. (15.8) &amp; Buccaneers D/ST (15.0):</strong> Survives Joe Burrow's 5.0-point dud to clinch the #6 seed.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-lvp">LVP</span>
+        <span><strong>Jalen Coker (1.5) &amp; Mike Gesicki (1.7):</strong> Left Khalil Shakir (17.5) and Dalton Kincaid (12.1) on the bench in a 7.4-point loss.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-verdict">Verdict</span>
+        <span>Robert reaches 7–6 to slam the door on the playoff bubble; Michael M (4–9) is officially eliminated.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matchup 5 -->
+  <div class="matchup-card">
+    <div class="scoreboard-stack">
+      <div class="team-row winner-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">TheLegendKiller</span>
+            <span class="outcome-pill outcome-elim">ELIMINATED</span>
+          </div>
+          <span class="manager-name">Brad</span>
+        </div>
+        <span class="team-score">95.7</span>
+      </div>
+      <div class="team-row loser-row">
+        <div class="team-info">
+          <div class="team-title-wrap">
+            <span class="team-name">ACHANE Gang</span>
+            <span class="outcome-pill outcome-elim">ELIMINATED</span>
+          </div>
+          <span class="manager-name">Freddy</span>
+        </div>
+        <span class="team-score">75.8</span>
+      </div>
+    </div>
+    <div class="highlights-strip">
+      <div class="highlight-line">
+        <span class="badge-mvp">MVP</span>
+        <span><strong>Cam Ward (24.7) &amp; Christian McCaffrey (22.3):</strong> Brad took care of business even with Saquon Barkley's 23.3 on his bench.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-lvp">LVP</span>
+        <span><strong>Jayden Daniels (-0.6) &amp; Malik Nabers (3.7):</strong> Freddy's lineup imploded while 35.8 bench points sat unused.</span>
+      </div>
+      <div class="highlight-line">
+        <span class="badge-verdict">Verdict</span>
+        <span>A hollow victory—both Brad and Freddy sit at 5–8, two games behind 7–6 Heavy Metal with one week left, eliminating both from the playoffs.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lineup Efficiency: Non-Scrolling Card Stack -->
+  <div class="section-title">📊 Lineup Efficiency &amp; Swings</div>
+  <div style="display: flex; flex-direction: column; gap: 8px;">
+
+    <!-- Matchup 1 Eff -->
+    <div class="eff-card">
+      <div class="eff-header">
+        <span style="font-weight: 700; font-size: 0.8rem;">Nguyener Nguyener vs. TREY_LECHE</span>
+        <span class="eff-winner-tag">Johnny Won</span>
+      </div>
+      <div class="eff-grid">
+        <div class="eff-team-box">
+          <div class="eff-team-title">Nguyener Nguyener</div>
+          <div class="eff-scores">Actual: 120.3 | Opt: 121.3</div>
+          <div class="eff-rate opt-perfect">99.2% Efficiency</div>
+        </div>
+        <div class="eff-team-box">
+          <div class="eff-team-title">TREY_LECHE</div>
+          <div class="eff-scores">Actual: 73.6 | Opt: 91.5</div>
+          <div class="eff-rate opt-sub">80.4% Efficiency</div>
+        </div>
+      </div>
+      <div class="eff-swing-note swing-none">
+        ✓ <strong>NO SWING:</strong> Johnny played at 99.2% efficiency and cruised by 46.7 points over Trey's optimal ceiling.
+      </div>
+    </div>
+
+    <!-- Matchup 2 Eff -->
+    <div class="eff-card">
+      <div class="eff-header">
+        <span style="font-weight: 700; font-size: 0.8rem;">PHANTOM vs. Julian's Scary</span>
+        <span class="eff-winner-tag">Michael D Won</span>
+      </div>
+      <div class="eff-grid">
+        <div class="eff-team-box">
+          <div class="eff-team-title">PHANTOMTHREE-PEAT</div>
+          <div class="eff-scores">Actual: 119.6 | Opt: 123.0</div>
+          <div class="eff-rate opt-perfect">97.2% Efficiency</div>
+        </div>
+        <div class="eff-team-box">
+          <div class="eff-team-title">Julian's Scary</div>
+          <div class="eff-scores">Actual: 115.8 | Opt: 121.0</div>
+          <div class="eff-rate opt-perfect">95.7% Efficiency</div>
+        </div>
+      </div>
+      <div class="eff-swing-note swing-active">
+        ⚠️ <strong>SWING:</strong> Starting Emeka Egbuka (8.2) over Nico Collins (3.0) would have given Julian 121.0 points—enough to flip a 3.8-point loss into a 1.4-point win!
+      </div>
+    </div>
+
+    <!-- Matchup 3 Eff -->
+    <div class="eff-card">
+      <div class="eff-header">
+        <span style="font-weight: 700; font-size: 0.8rem;">Coach $howtime vs. Falcon Punch</span>
+        <span class="eff-winner-tag">Samuel Won</span>
+      </div>
+      <div class="eff-grid">
+        <div class="eff-team-box">
+          <div class="eff-team-title">Coach $howtime</div>
+          <div class="eff-scores">Actual: 144.1 | Opt: 151.5</div>
+          <div class="eff-rate opt-perfect">95.1% Efficiency</div>
+        </div>
+        <div class="eff-team-box">
+          <div class="eff-team-title">Falcon Punch</div>
+          <div class="eff-scores">Actual: 58.6 | Opt: 86.6</div>
+          <div class="eff-rate opt-sub">67.7% Efficiency</div>
+        </div>
+      </div>
+      <div class="eff-swing-note swing-none">
+        ✓ <strong>NO SWING:</strong> Kam left Jordan Love (21.0) and Mike Evans (7.4) on the bench, but Samuel's 144.1-point juggernaut was untouchable.
+      </div>
+    </div>
+
+    <!-- Matchup 4 Eff -->
+    <div class="eff-card">
+      <div class="eff-header">
+        <span style="font-weight: 700; font-size: 0.8rem;">Heavy Metal vs. Michael's Mag</span>
+        <span class="eff-winner-tag">Robert Won</span>
+      </div>
+      <div class="eff-grid">
+        <div class="eff-team-box">
+          <div class="eff-team-title">Heavy Metal</div>
+          <div class="eff-scores">Actual: 105.9 | Opt: 120.3</div>
+          <div class="eff-rate opt-sub">88.0% Efficiency</div>
+        </div>
+        <div class="eff-team-box">
+          <div class="eff-team-title">Michael's Mag</div>
+          <div class="eff-scores">Actual: 98.5 | Opt: 124.9</div>
+          <div class="eff-rate opt-sub">78.9% Efficiency</div>
+        </div>
+      </div>
+      <div class="eff-swing-note swing-active">
+        ⚠️ <strong>SWING:</strong> Starting Khalil Shakir (17.5) and Dalton Kincaid (12.1) over Coker (1.5) and Gesicki (1.7) would have vaulted Michael M to 124.9 and spoiled Robert's clinch!
+      </div>
+    </div>
+
+    <!-- Matchup 5 Eff -->
+    <div class="eff-card">
+      <div class="eff-header">
+        <span style="font-weight: 700; font-size: 0.8rem;">TheLegendKiller vs. ACHANE Gang</span>
+        <span class="eff-winner-tag">Brad Won</span>
+      </div>
+      <div class="eff-grid">
+        <div class="eff-team-box">
+          <div class="eff-team-title">TheLegendKiller</div>
+          <div class="eff-scores">Actual: 95.7 | Opt: 122.6</div>
+          <div class="eff-rate opt-sub">78.1% Efficiency</div>
+        </div>
+        <div class="eff-team-box">
+          <div class="eff-team-title">ACHANE Gang</div>
+          <div class="eff-scores">Actual: 75.8 | Opt: 111.6</div>
+          <div class="eff-rate opt-sub">67.9% Efficiency</div>
+        </div>
+      </div>
+      <div class="eff-swing-note swing-active">
+        ⚠️ <strong>SWING:</strong> Freddy starting Jared Goff (13.0), Bears D/ST (19.0), and Ladd McConkey (14.2) would have reached 111.6—beating Brad's actual 95.7.
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Standings Table -->
+  <div class="section-title">Updated Standings &amp; Playoff Status (After Week 13)</div>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-rank">#</th>
+          <th>Team &amp; Manager</th>
+          <th style="text-align: center;">Rec</th>
+          <th style="text-align: right;">PF</th>
+          <th class="col-status">Realm Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="col-rank">1</td>
+          <td class="col-team">TREY_LECHE<br><span style="font-size: 0.65rem; color: var(--text-muted);">Trey</span></td>
+          <td class="col-rec">9–4</td>
+          <td class="col-pf">1644.3</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / #1 Seed</td>
+        </tr>
+        <tr>
+          <td class="col-rank">2</td>
+          <td class="col-team">Nguyener Nguyener<br><span style="font-size: 0.65rem; color: var(--text-muted);">Johnny</span></td>
+          <td class="col-rec">8–5</td>
+          <td class="col-pf">1637.3</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / #2 Bye Spot</td>
+        </tr>
+        <tr>
+          <td class="col-rank">3</td>
+          <td class="col-team">Julian's Scary Team<br><span style="font-size: 0.65rem; color: var(--text-muted);">Julian</span></td>
+          <td class="col-rec">8–5</td>
+          <td class="col-pf">1503.2</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / Chasing Bye</td>
+        </tr>
+        <tr>
+          <td class="col-rank">4</td>
+          <td class="col-team">PHANTOMTHREE-PEAT<br><span style="font-size: 0.65rem; color: var(--text-muted);">Michael D</span></td>
+          <td class="col-rec">8–5</td>
+          <td class="col-pf">1435.0</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / Tied at 8–5</td>
+        </tr>
+        <tr>
+          <td class="col-rank">5</td>
+          <td class="col-team">Coach $howtime<br><span style="font-size: 0.65rem; color: var(--text-muted);">Samuel</span></td>
+          <td class="col-rec">7–6</td>
+          <td class="col-pf">1504.6</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / #5 Seed</td>
+        </tr>
+        <tr class="playoff-cutoff">
+          <td class="col-rank">6</td>
+          <td class="col-team">Heavy Metal<br><span style="font-size: 0.65rem; color: var(--text-muted);">Robert</span></td>
+          <td class="col-rec">7–6</td>
+          <td class="col-pf">1427.2</td>
+          <td class="col-status" style="color: var(--win-green);">Clinched / #6 Seed</td>
+        </tr>
+        <tr class="eliminated-row">
+          <td class="col-rank">7</td>
+          <td class="col-team">ACHANE Gang<br><span style="font-size: 0.65rem; color: var(--text-muted);">Freddy</span></td>
+          <td class="col-rec">5–8</td>
+          <td class="col-pf">1453.9</td>
+          <td class="col-status" style="color: var(--loss-red); font-weight: 700;">💀 Eliminated</td>
+        </tr>
+        <tr class="eliminated-row">
+          <td class="col-rank">8</td>
+          <td class="col-team">TheLegendKiller<br><span style="font-size: 0.65rem; color: var(--text-muted);">Brad</span></td>
+          <td class="col-rec">5–8</td>
+          <td class="col-pf">1390.8</td>
+          <td class="col-status" style="color: var(--loss-red); font-weight: 700;">💀 Eliminated</td>
+        </tr>
+        <tr class="eliminated-row">
+          <td class="col-rank">9</td>
+          <td class="col-team">Michael's Mag<br><span style="font-size: 0.65rem; color: var(--text-muted);">Michael M</span></td>
+          <td class="col-rec">4–9</td>
+          <td class="col-pf">1273.3</td>
+          <td class="col-status" style="color: var(--loss-red); font-weight: 700;">💀 Eliminated</td>
+        </tr>
+        <tr class="eliminated-row">
+          <td class="col-rank">10</td>
+          <td class="col-team">Falcon Punch<br><span style="font-size: 0.65rem; color: var(--text-muted);">Kam</span></td>
+          <td class="col-rec">4–9</td>
+          <td class="col-pf">1268.3</td>
+          <td class="col-status" style="color: var(--loss-red); font-weight: 700;">💀 Eliminated</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+</body>
+</html>
